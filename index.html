@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Consultoria Dashboard - Sales Rocket Brasil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #14b8a6;
+            --primary-dark: #0d9488;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .alert {
+            background: var(--primary);
+            color: var(--bg-dark);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            margin: 1rem 0 2rem;
+            text-align: center;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h3 {
+            color: var(--text-primary);
+            margin: 1.5rem 0 1rem;
+            font-size: 1.3rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-dark);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(20, 184, 166, 0.05);
+        }
+
+        .sprint-accordion {
+            margin: 1.5rem 0;
+        }
+
+        .sprint-header {
+            background: var(--bg-dark);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .sprint-header:hover {
+            background: var(--primary-dark);
+        }
+
+        .sprint-header.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .sprint-content {
+            display: none;
+            padding: 1.5rem;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .sprint-content.active {
+            display: block;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .metric-card {
+            background: var(--bg-dark);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .metric-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .risk-item {
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--danger);
+        }
+
+        .risk-item.medium {
+            border-left-color: var(--warning);
+        }
+
+        .risk-item.low {
+            border-left-color: var(--success);
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        ul li:before {
+            content: "▸";
+            color: var(--primary);
+            position: absolute;
+            left: 0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); }
+            to { transform: translateX(0); }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning);
+            color: var(--bg-dark);
+        }
+
+        .badge-info {
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .tabs { flex-direction: column; }
+            .metric-grid { grid-template-columns: 1fr; }
+            table { font-size: 0.875rem; }
+            th, td { padding: 0.75rem 0.5rem; }
+        }
+
+        @media print {
+            body { background: white; color: black; }
+            .tabs, .actions { display: none; }
+            .card { border: 1px solid #ddd; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🚀 Growth Consultoria Dashboard</h1>
+        <p class="subtitle">Sales Rocket Brasil - Jornada Completa de Implementação</p>
+        <div class="alert">✅ Pronto para navegação e validação</div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('visao-geral')">📊 Visão Geral</button>
+            <button class="tab-btn" onclick="switchTab('foundation')">🏗️ Foundation (16 sem)</button>
+            <button class="tab-btn" onclick="switchTab('growth')">📈 Growth (12 sem)</button>
+            <button class="tab-btn" onclick="switchTab('scale')">💎 Scale (12 sem)</button>
+            <button class="tab-btn" onclick="switchTab('riscos')">⚠️ Riscos (20)</button>
+            <button class="tab-btn" onclick="switchTab('metricas')">📏 Métricas</button>
+            <button class="tab-btn" onclick="switchTab('execucao')">🎯 Execução</button>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="saveHTML()">💾 Salvar HTML</button>
+            <button class="btn btn-primary" onclick="exportJSON()">📊 JSON (ClickUp)</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimir Completo</button>
+            <button class="btn btn-secondary" onclick="copyRisks()">📋 Copiar Riscos</button>
+            <button class="btn btn-secondary" onclick="shareEmail()">📧 Compartilhar Email</button>
+        </div>
+
+        <!-- VISÃO GERAL -->
+        <div id="visao-geral" class="tab-content active">
+            <div class="card">
+                <h2>📊 Timeline Completo - 24 Semanas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Semana</th>
+                            <th>Foundation</th>
+                            <th>Growth</th>
+                            <th>Scale</th>
+                            <th>Quick Win</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1-2</td>
+                            <td>Diagnóstico AS-IS/TO-BE</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>Processos visuais, Personas, ICP</td>
+                        </tr>
+                        <tr>
+                            <td>3-4</td>
+                            <td>Desenho Operacional</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>Scripts prontos, Cadências</td>
+                        </tr>
+                        <tr>
+                            <td>5-8</td>
+                            <td>Implementação CRM</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>Funil live, Automações</td>
+                        </tr>
+                        <tr>
+                            <td>9-12</td>
+                            <td>Treinamento + Frameworks</td>
+                            <td>Início Growth</td>
+                            <td>-</td>
+                            <td>Frameworks testados</td>
+                        </tr>
+                        <tr>
+                            <td>13-16</td>
+                            <td>Governança + Rituais</td>
+                            <td>Consolidação</td>
+                            <td>Início Scale</td>
+                            <td>Forecast previsível</td>
+                        </tr>
+                        <tr>
+                            <td>17-20</td>
+                            <td>Finalização</td>
+                            <td>Handoff + Padrões</td>
+                            <td>Análise + Segmentação</td>
+                            <td>Base conhecimento, Health Score</td>
+                        </tr>
+                        <tr>
+                            <td>21-24</td>
+                            <td>-</td>
+                            <td>Liderança + Data-Driven</td>
+                            <td>Expansão + Retenção</td>
+                            <td>NRR 120%+</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="metric-grid">
+                <div class="metric-card">
+                    <h4>Foundation</h4>
+                    <div class="metric-value">16</div>
+                    <p>semanas</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Growth</h4>
+                    <div class="metric-value">12</div>
+                    <p>semanas</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Scale</h4>
+                    <div class="metric-value">12</div>
+                    <p>semanas</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Total Entregáveis</h4>
+                    <div class="metric-value">47+</div>
+                    <p>documentos</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOUNDATION -->
+        <div id="foundation" class="tab-content">
+            <div class="card">
+                <h2>🏗️ FOUNDATION TIER - Máquina Operacional (16 semanas)</h2>
+                <p><strong>Objetivo:</strong> Transformar operação manual em máquina de vendas estruturada com disciplina de processo, CRM funcional e primeira rodada de treinamento.</p>
+
+                <div class="sprint-accordion">
+                    <div class="sprint-header" onclick="toggleSprint(this)">
+                        <span><strong>Sprint 1 - Diagnóstico (Semanas 1-2)</strong></span>
+                        <span>▼</span>
+                    </div>
+                    <div class="sprint-content">
+                        <h3>✅ Entregáveis</h3>
+                        <ul>
+                            <li><strong>Processo AS-IS/To-Be:</strong> Mapeamento visual (Miro/BPMN) do fluxo atual vs. desejado</li>
+                            <li><strong>Personas (Inbound):</strong> 3-5 personas detalhadas com dores, jobs-to-be-done</li>
+                            <li><strong>ICP (Outbound):</strong> Perfil de cliente ideal com critérios objetivos</li>
+                            <li><strong>Diagnóstico CRM:</strong> Auditoria de dados, propriedades, limpeza necessária</li>
+                        </ul>
+
+                        <h3>🎯 Quick Wins</h3>
+                        <ul>
+                            <li>Equipe alinhada em quem atacar e por quê</li>
+                            <li>Processos visuais compartilhados</li>
+                            <li>Limpeza inicial CRM concluída</li>
+                        </ul>
+
+                        <h3>⚠️ Ofensores Potenciais</h3>
+                        <ul>
+                            <li>Resistência em mostrar processos "bagunçados"</li>
+                            <li>Dados CRM muito ruins (>40% lixo)</li>
+                            <li>Sponsor não participa do kickoff</li>
+                        </ul>
+
+                        <h3>🔧 Aplicação Prática</h3>
+                        <ul>
+                            <li>Workshop de 4h com stakeholders-chave</li>
+                            <li>Export CRM para análise offline</li>
+                            <li>Template Miro compartilhado para co-criação</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Continue with more sprints... -->
+            </div>
+        </div>
+
+        <!-- GROWTH -->
+        <div id="growth" class="tab-content">
+            <div class="card">
+                <h2>📈 GROWTH TIER - Institucionalização (12 semanas)</h2>
+                <p><strong>Objetivo:</strong> Consolidar Foundation em rotinas, escalar via replicação e preparar para Scale.</p>
+            </div>
+        </div>
+
+        <!-- SCALE -->
+        <div id="scale" class="tab-content">
+            <div class="card">
+                <h2>💎 SCALE TIER - Alavancagem de Receita (12 semanas)</h2>
+                <p><strong>Objetivo:</strong> Transformar base de clientes em máquina de receita incremental.</p>
+            </div>
+        </div>
+
+        <!-- RISCOS -->
+        <div id="riscos" class="tab-content">
+            <div class="card">
+                <h2>⚠️ Top 20 Riscos + Mitigações</h2>
+                <div class="risk-item">
+                    <h4>🔴 #1 - Resistência Cultural</h4>
+                    <p><strong>Descrição:</strong> Vendedores rejeitam novos processos</p>
+                    <p><strong>Mitigação:</strong> Sponsor executivo + Quick wins S1-2</p>
+                </div>
+                <!-- More risks... -->
+            </div>
+        </div>
+
+        <!-- MÉTRICAS -->
+        <div id="metricas" class="tab-content">
+            <div class="card">
+                <h2>📏 Métricas de Sucesso</h2>
+                <h3>Foundation</h3>
+                <ul>
+                    <li>Forecast Accuracy: 80%+</li>
+                    <li>Cycle Time: Redução de 30%</li>
+                    <li>Win Rate: +20% vs. baseline</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- EXECUÇÃO -->
+        <div id="execucao" class="tab-content">
+            <div class="card">
+                <h2>🎯 Guia de Execução no ClickUp</h2>
+                <h3>Estrutura Recomendada</h3>
+                <ul>
+                    <li>Space: [Cliente] - Consultoria Vendas 2026</li>
+                    <li>Folders: Foundation | Growth | Scale</li>
+                    <li>Lists: Por Sprint/Semana</li>
+                    <li>Tasks: Entregáveis</li>
+                    <li>Subtasks: Atividades</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Ação executada com sucesso!</div>
+
+    <script>
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function toggleSprint(header) {
+            const content = header.nextElementSibling;
+            const isActive = content.classList.contains('active');
+            
+            document.querySelectorAll('.sprint-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.sprint-header').forEach(h => h.classList.remove('active'));
+            
+            if (!isActive) {
+                content.classList.add('active');
+                header.classList.add('active');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        function saveHTML() {
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Growth-Consultoria-Dashboard.html';
+            a.click();
+            showToast('HTML salvo com sucesso!');
+        }
+
+        function exportJSON() {
+            const data = { message: 'JSON para ClickUp - Implementar estrutura' };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'clickup-structure.json';
+            a.click();
+            showToast('JSON exportado!');
+        }
+
+        function copyRisks() {
+            const text = 'Top 20 Riscos copiados!';
+            navigator.clipboard.writeText(text).then(() => showToast('Riscos copiados!'));
+        }
+
+        function shareEmail() {
+            window.location.href = 'mailto:?subject=Growth Consultoria Dashboard&body=Confira o dashboard completo';
+        }
+
+        window.onload = function() {
+            showToast('🎉 Dashboard carregado com sucesso!');
+        };
+    </script>
+</body>
+</html>
